@@ -43,15 +43,22 @@ class AddressCompleter: NSObject, ObservableObject, MKLocalSearchCompleterDelega
 }
 
 class BatteryViewModel: NSObject, ObservableObject, CLLocationManagerDelegate, CBCentralManagerDelegate {
+    // Core State
     @Published var batteryLevel: Double = 100.0
-    @Published var status: String = "CONNECTING..."
-    @Published var message: String = "Initializing..."
+    @Published var status: String = "INITIALIZING..."
+    @Published var message: String = "Starting..."
     @Published var isHome: Bool = true
     @Published var stressColor: Color = .green
+    
+    // User Settings / Persistence
+    private let kBatteryLevelKey = "volt_battery_level"
+    private let kBaselineHRVKey = "volt_baseline_hrv"
+    private var baselineHRV: Double = 60.0
+    
     // UI Controls
     @Published var healthAccessGranted: Bool = false
     @Published var homeAddressString: String = "Loading..."
-    @Published var currentAddressString: String = "Locating..." // New
+    @Published var currentAddressString: String = "Locating..."
     @Published var isSimulationMode: Bool = false
     
     // Managers
@@ -64,24 +71,48 @@ class BatteryViewModel: NSObject, ObservableObject, CLLocationManagerDelegate, C
     private var currentHRV: Double? = nil
     private var homeLocation: CLLocationCoordinate2D {
         didSet {
-            // Persist
             UserDefaults.standard.set(homeLocation.latitude, forKey: "homeLat")
             UserDefaults.standard.set(homeLocation.longitude, forKey: "homeLon")
-            // Re-check geofence immediately
             if let current = locationManager.location {
                 checkGeofence(currentLocation: current)
             }
-            // Trigger update to backend immediately
-            sendUpdate()
+            updateBatteryState() // Trigger immediate update
         }
     }
     
-    // Networking
-    private var webSocketTask: URLSessionWebSocketTask?
+    // Logic Timer
     private var timer: Timer?
+    private var lastUpdateTimestamp: Date = Date()
     
     override init() {
-        // Load persisted home or default
+        self.homeLocation = CLLocationCoordinate2D(latitude: 37.7749, longitude: -122.4194) // Default initialization
+        super.init()
+        loadState() // Load saved battery/HRV
+        setupLocation()
+        setupBluetooth()
+        // verifyHealthAccess() // Optional: Check if already authorized
+        startLogicLoop()
+        reverseGeocodeHome()
+        updateCurrentAddressRaw()
+    }
+    
+    // MARK: - Persistence
+    private func loadState() {
+        // Load Battery Level
+        if UserDefaults.standard.object(forKey: kBatteryLevelKey) != nil {
+            self.batteryLevel = UserDefaults.standard.double(forKey: kBatteryLevelKey)
+        } else {
+            self.batteryLevel = 100.0
+        }
+        
+        // Load Baseline HRV
+        if UserDefaults.standard.object(forKey: kBaselineHRVKey) != nil {
+            self.baselineHRV = UserDefaults.standard.double(forKey: kBaselineHRVKey)
+        } else {
+            self.baselineHRV = 60.0 // Default
+        }
+        
+        // Load Home
         let lat = UserDefaults.standard.double(forKey: "homeLat")
         let lon = UserDefaults.standard.double(forKey: "homeLon")
         if lat != 0.0 && lon != 0.0 {
@@ -89,14 +120,11 @@ class BatteryViewModel: NSObject, ObservableObject, CLLocationManagerDelegate, C
         } else {
             self.homeLocation = CLLocationCoordinate2D(latitude: 37.7749, longitude: -122.4194)
         }
-        
-        super.init()
-        setupLocation()
-        setupBluetooth()
-        connectWebSocket()
-        startDataPusher()
-        reverseGeocodeHome()
-        updateCurrentAddressRaw()
+    }
+    
+    private func saveState() {
+        UserDefaults.standard.set(self.batteryLevel, forKey: kBatteryLevelKey)
+        UserDefaults.standard.set(self.baselineHRV, forKey: kBaselineHRVKey)
     }
 
     // MARK: - Location
@@ -135,8 +163,7 @@ class BatteryViewModel: NSObject, ObservableObject, CLLocationManagerDelegate, C
             if let loc = placemarks?.first?.location?.coordinate {
                 DispatchQueue.main.async {
                     self?.homeLocation = loc
-                    self?.homeAddressString = address // specific override? or let reverse geocode handle it?
-                    // Let's reverse geocode to get the "official" format
+                    self?.homeAddressString = address
                     self?.reverseGeocodeHome()
                     self?.message = "Home updated to: \(address)"
                 }
@@ -161,7 +188,6 @@ class BatteryViewModel: NSObject, ObservableObject, CLLocationManagerDelegate, C
         }
     }
     
-    // Helper for View Access
     var lastLocation: CLLocationCoordinate2D? {
         return locationManager.location?.coordinate
     }
@@ -171,7 +197,6 @@ class BatteryViewModel: NSObject, ObservableObject, CLLocationManagerDelegate, C
     }
     
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        // Geofencing Check
         if let current = locations.last {
             checkGeofence(currentLocation: current)
         }
@@ -185,9 +210,9 @@ class BatteryViewModel: NSObject, ObservableObject, CLLocationManagerDelegate, C
         isHome = distance <= 100.0 // 100m Safe Zone
         
         if wasHome != isHome {
-            // Trigger Haptics on state change
             let generator = UIImpactFeedbackGenerator(style: .medium)
             generator.impactOccurred()
+            updateBatteryState() // Immediate recalculation on state change
         }
     }
     
@@ -198,15 +223,11 @@ class BatteryViewModel: NSObject, ObservableObject, CLLocationManagerDelegate, C
     
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
         if central.state == .poweredOn {
-            // Scan for peripherals to estimate crowd density
             centralManager.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: false])
         }
     }
     
     func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral, advertisementData: [String : Any], rssi RSSI: NSNumber) {
-        // Simple logic: maintain a set of unique device IDs seen
-        // In a real app we might expire old ones, but for demo we just count unique
-        // To be more dynamic, we clear the set periodically or use a sliding window
         nearbyPeripherals.insert(peripheral.identifier)
     }
     
@@ -239,89 +260,79 @@ class BatteryViewModel: NSObject, ObservableObject, CLLocationManagerDelegate, C
         healthStore.execute(query)
     }
     
-    // MARK: - Networking / Sync
-    func connectWebSocket() {
-        // Updated to use your computer's local network IP
-        guard let url = URL(string: "ws://192.168.0.76:8000/ws") else { return }
-        webSocketTask = URLSession.shared.webSocketTask(with: url)
-        webSocketTask?.resume()
-        listenForMessages()
-    }
-    
-    func listenForMessages() {
-        webSocketTask?.receive { [weak self] result in
-            switch result {
-            case .success(let message):
-                switch message {
-                case .string(let text): self?.handleMessage(text)
-                case .data(let data): if let t = String(data: data, encoding: .utf8) { self?.handleMessage(t) }
-                @unknown default: break
-                }
-                self?.listenForMessages()
-            case .failure(let error):
-                print("WS Error: \(error)")
-                self?.reconnect()
+    // MARK: - Core Logic Loop (Swift Port)
+    func startLogicLoop() {
+        lastUpdateTimestamp = Date()
+        timer = Timer.scheduledTimer(withTimeInterval: 5.0, repeats: true) { [weak self] _ in
+            self?.updateBatteryState()
+            
+            // Refresh Sensors
+            if self?.healthAccessGranted == true {
+                self?.fetchLatestHRV()
             }
+            // Clear peripherals to get a fresh "current" count (sliding window approximation)
+            self?.nearbyPeripherals.removeAll()
         }
     }
     
-    func handleMessage(_ json: String) {
-        guard let data = json.data(using: .utf8) else { return }
-        if let decoded = try? JSONDecoder().decode(BatteryState.self, from: data) {
-            DispatchQueue.main.async {
-                self.batteryLevel = decoded.current_level
-                self.status = decoded.status
-                self.message = decoded.message
-                // Update UI Color/Haptics based on stress
-                self.updateVisuals(stress: decoded.stress_multiplier)
-            }
+    func updateBatteryState() {
+        let now = Date()
+        let timeDelta = now.timeIntervalSince(lastUpdateTimestamp) // Seconds elapsed
+        lastUpdateTimestamp = now
+        
+        // 1. Calculate Stress Multiplier
+        var stressMultiplier: Double = 1.0
+        if let hrv = currentHRV, hrv > 0 {
+            stressMultiplier = baselineHRV / hrv
+            // Cap between 0.5x (Relaxed) and 3.0x (Stressed)
+            stressMultiplier = max(0.5, min(stressMultiplier, 3.0))
         }
+        
+        // 2. Logic
+        let deviceCount = isSimulationMode ? 30 : nearbyPeripherals.count
+        
+        if isHome {
+            // Recharging
+            // Rate: 5% per minute
+            let rechargeRatePerMin = 5.0
+            let rechargeAmount = (rechargeRatePerMin / 60.0) * timeDelta
+            
+            batteryLevel += rechargeAmount
+            status = "RECHARGING"
+        } else {
+            // Draining
+            // Base: 1.0% per min
+            // Crowd: 0.2% per device per min
+            let baseDrain = 1.0
+            let crowdDrain = Double(deviceCount) * 0.2
+            let totalDrainPerMin = (baseDrain + crowdDrain) * stressMultiplier
+            
+            let drainAmount = (totalDrainPerMin / 60.0) * timeDelta
+            
+            batteryLevel -= drainAmount
+            status = "DRAINING"
+        }
+        
+        // Clamp
+        batteryLevel = max(0.0, min(batteryLevel, 100.0))
+        
+        // Message Update
+        message = String(format: "%@ | Stress: %.2fx | Devices: %d", status, stressMultiplier, deviceCount)
+        
+        // Visuals
+        updateVisuals(stress: stressMultiplier)
+        
+        // Save
+        saveState()
     }
     
     func updateVisuals(stress: Double) {
-        // Color based on Battery Level (iOS Native Behavior)
         if batteryLevel > 60 {
             stressColor = .green
         } else if batteryLevel > 20 {
             stressColor = .yellow
         } else {
             stressColor = .red
-        }
-    }
-    
-    func reconnect() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { self.connectWebSocket() }
-    }
-    
-    func startDataPusher() {
-        timer = Timer.scheduledTimer(withTimeInterval: 5.0, repeats: true) { [weak self] _ in
-            // Refresh HRV
-            if self?.healthAccessGranted == true {
-                self?.fetchLatestHRV()
-            }
-            self?.sendUpdate()
-            // Clear peripherals to refresh count periodically
-            self?.nearbyPeripherals.removeAll() 
-        }
-    }
-    
-    func sendUpdate() {
-        guard let loc = locationManager.location?.coordinate else { return }
-        
-        // Simulation Logic
-        let countToSend = isSimulationMode ? 20 : nearbyPeripherals.count
-        
-        let payload: [String: Any] = [
-            "latitude": loc.latitude,
-            "longitude": loc.longitude,
-            "nearby_device_count": countToSend,
-            "hrv_value": currentHRV ?? NSNull(),
-            "is_home": isHome
-        ]
-        
-        if let data = try? JSONSerialization.data(withJSONObject: payload),
-           let str = String(data: data, encoding: .utf8) {
-            webSocketTask?.send(.string(str)) { _ in }
         }
     }
 }
@@ -471,7 +482,7 @@ struct SettingsView: View {
                                 .foregroundColor(.orange)
                             VStack(alignment: .leading) {
                                 Text("Simulate Crowded Room")
-                                Text("Forces 20 devices to test drain")
+                                Text("Forces 30 devices to test drain")
                                     .font(.caption)
                                     .foregroundColor(.gray)
                             }
