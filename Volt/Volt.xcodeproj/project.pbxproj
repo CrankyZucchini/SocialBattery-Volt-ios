@@ -6,7 +6,20 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		3D7736D92FDB9A9F0090B9B9 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3D7736D82FDB9A9F0090B9B9 /* WidgetKit.framework */; };
+		3D7736DB2FDB9A9F0090B9B9 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3D7736DA2FDB9A9F0090B9B9 /* SwiftUI.framework */; };
+		3D7736E82FDB9AA10090B9B9 /* VoltWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3D7736D62FDB9A9F0090B9B9 /* VoltWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
+		3D7736E62FDB9AA10090B9B9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3D92EA042F3C03E2007A9731 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3D7736D52FDB9A9F0090B9B9;
+			remoteInfo = VoltWidgetExtension;
+		};
 		3D92EA1D2F3C03E4007A9731 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 3D92EA042F3C03E2007A9731 /* Project object */;
@@ -23,13 +36,44 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		3D7736ED2FDB9AA10090B9B9 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				3D7736E82FDB9AA10090B9B9 /* VoltWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		3D7736D62FDB9A9F0090B9B9 /* VoltWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = VoltWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		3D7736D82FDB9A9F0090B9B9 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		3D7736DA2FDB9A9F0090B9B9 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		3D92EA0C2F3C03E2007A9731 /* Volt.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Volt.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3D92EA1C2F3C03E4007A9731 /* VoltTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VoltTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3D92EA262F3C03E4007A9731 /* VoltUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VoltUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		3D7736EC2FDB9AA10090B9B9 /* Exceptions for "VoltWidget" folder in "VoltWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 3D7736D52FDB9A9F0090B9B9 /* VoltWidgetExtension */;
+		};
+		3D7736F12FDB9BA10090B9B9 /* Exceptions for "Volt" folder in "VoltWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Shared/SharedBatteryState.swift,
+			);
+			target = 3D7736D52FDB9A9F0090B9B9 /* VoltWidgetExtension */;
+		};
 		3D92EA3B2F3C0C35007A9731 /* Exceptions for "Volt" folder in "Volt" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -40,10 +84,19 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		3D7736DC2FDB9A9F0090B9B9 /* VoltWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				3D7736EC2FDB9AA10090B9B9 /* Exceptions for "VoltWidget" folder in "VoltWidgetExtension" target */,
+			);
+			path = VoltWidget;
+			sourceTree = "<group>";
+		};
 		3D92EA0E2F3C03E2007A9731 /* Volt */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				3D92EA3B2F3C0C35007A9731 /* Exceptions for "Volt" folder in "Volt" target */,
+				3D7736F12FDB9BA10090B9B9 /* Exceptions for "Volt" folder in "VoltWidgetExtension" target */,
 			);
 			path = Volt;
 			sourceTree = "<group>";
@@ -61,6 +114,15 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		3D7736D32FDB9A9F0090B9B9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3D7736DB2FDB9A9F0090B9B9 /* SwiftUI.framework in Frameworks */,
+				3D7736D92FDB9A9F0090B9B9 /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		3D92EA092F3C03E2007A9731 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -85,12 +147,23 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		3D7736D72FDB9A9F0090B9B9 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				3D7736D82FDB9A9F0090B9B9 /* WidgetKit.framework */,
+				3D7736DA2FDB9A9F0090B9B9 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		3D92EA032F3C03E2007A9731 = {
 			isa = PBXGroup;
 			children = (
 				3D92EA0E2F3C03E2007A9731 /* Volt */,
 				3D92EA1F2F3C03E4007A9731 /* VoltTests */,
 				3D92EA292F3C03E4007A9731 /* VoltUITests */,
+				3D7736DC2FDB9A9F0090B9B9 /* VoltWidget */,
+				3D7736D72FDB9A9F0090B9B9 /* Frameworks */,
 				3D92EA0D2F3C03E2007A9731 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -101,6 +174,7 @@
 				3D92EA0C2F3C03E2007A9731 /* Volt.app */,
 				3D92EA1C2F3C03E4007A9731 /* VoltTests.xctest */,
 				3D92EA262F3C03E4007A9731 /* VoltUITests.xctest */,
+				3D7736D62FDB9A9F0090B9B9 /* VoltWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -108,6 +182,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		3D7736D52FDB9A9F0090B9B9 /* VoltWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3D7736E92FDB9AA10090B9B9 /* Build configuration list for PBXNativeTarget "VoltWidgetExtension" */;
+			buildPhases = (
+				3D7736D22FDB9A9F0090B9B9 /* Sources */,
+				3D7736D32FDB9A9F0090B9B9 /* Frameworks */,
+				3D7736D42FDB9A9F0090B9B9 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				3D7736DC2FDB9A9F0090B9B9 /* VoltWidget */,
+			);
+			name = VoltWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = VoltWidgetExtension;
+			productReference = 3D7736D62FDB9A9F0090B9B9 /* VoltWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		3D92EA0B2F3C03E2007A9731 /* Volt */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 3D92EA302F3C03E4007A9731 /* Build configuration list for PBXNativeTarget "Volt" */;
@@ -115,10 +211,12 @@
 				3D92EA082F3C03E2007A9731 /* Sources */,
 				3D92EA092F3C03E2007A9731 /* Frameworks */,
 				3D92EA0A2F3C03E2007A9731 /* Resources */,
+				3D7736ED2FDB9AA10090B9B9 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				3D7736E72FDB9AA10090B9B9 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				3D92EA0E2F3C03E2007A9731 /* Volt */,
@@ -186,6 +284,9 @@
 				LastSwiftUpdateCheck = 1620;
 				LastUpgradeCheck = 1620;
 				TargetAttributes = {
+					3D7736D52FDB9A9F0090B9B9 = {
+						CreatedOnToolsVersion = 16.2;
+					};
 					3D92EA0B2F3C03E2007A9731 = {
 						CreatedOnToolsVersion = 16.2;
 					};
@@ -216,11 +317,19 @@
 				3D92EA0B2F3C03E2007A9731 /* Volt */,
 				3D92EA1B2F3C03E4007A9731 /* VoltTests */,
 				3D92EA252F3C03E4007A9731 /* VoltUITests */,
+				3D7736D52FDB9A9F0090B9B9 /* VoltWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		3D7736D42FDB9A9F0090B9B9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		3D92EA0A2F3C03E2007A9731 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -245,6 +354,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		3D7736D22FDB9A9F0090B9B9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		3D92EA082F3C03E2007A9731 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -269,6 +385,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		3D7736E72FDB9AA10090B9B9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3D7736D52FDB9A9F0090B9B9 /* VoltWidgetExtension */;
+			targetProxy = 3D7736E62FDB9AA10090B9B9 /* PBXContainerItemProxy */;
+		};
 		3D92EA1E2F3C03E4007A9731 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 3D92EA0B2F3C03E2007A9731 /* Volt */;
@@ -282,6 +403,60 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		3D7736EA2FDB9AA10090B9B9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = VAHRAM4NQW;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = VoltWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = VoltWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tesseractz77.Volt.VoltWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		3D7736EB2FDB9AA10090B9B9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = VAHRAM4NQW;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = VoltWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = VoltWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tesseractz77.Volt.VoltWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		3D92EA2E2F3C03E4007A9731 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -546,6 +721,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		3D7736E92FDB9AA10090B9B9 /* Build configuration list for PBXNativeTarget "VoltWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3D7736EA2FDB9AA10090B9B9 /* Debug */,
+				3D7736EB2FDB9AA10090B9B9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		3D92EA072F3C03E2007A9731 /* Build configuration list for PBXProject "Volt" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
